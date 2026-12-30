@@ -1,78 +1,43 @@
-# Phân loại hoa với ResNet-18
+# Thực hành 2 · Phân loại hoa với ResNet-18
 
-## 1. Project overview
+Bài thực hành học chuyển giao với **ResNet-18 pretrained trên ImageNet** và **Oxford Flowers 102**. Mỗi ảnh đầu vào được phân thành một trong 102 lớp hoa.
 
-Bài thực hành học chuyển giao với ResNet-18 pretrained trên ImageNet và bộ dữ liệu Oxford Flowers 102. Notebook trình bày phần chuẩn bị dữ liệu, trực quan hóa, huấn luyện, thử siêu tham số và đánh giá.
+- [Notebook thực hành có kết quả chạy](Thuc_hanh_2_ResNet18_Oxford_Flowers102.ipynb)
+- [Tài liệu thí nghiệm và bảng kết quả chi tiết](docs/thi-nghiem.md)
+- [Khai báo sử dụng AI](AI_USAGE.md)
 
-## 2. Problem statement
+## Quy trình
 
-Cho một ảnh hoa RGB, dự đoán một trong 102 lớp. Dùng tập Train để huấn luyện, Validation để chọn cấu hình và Test để đánh giá cấu hình đã chọn.
+1. **Chuẩn bị dữ liệu.** Đọc 8.189 ảnh theo bộ chia chính thức, kiểm tra ảnh lỗi và ảnh trùng, trực quan hóa bằng Python, tăng cường ảnh Train và chuẩn hóa theo ImageNet.
+2. **Phân tích mô hình.** In kiến trúc ResNet-18 và thay `fc` bằng lớp phân loại 102 đầu ra.
+3. **Chọn chiến lược.** So sánh chỉ train `fc`, mở `layer4` cùng `fc`, và mở `layer3` cùng `layer4` và `fc`. Ba lượt dùng cùng điều kiện huấn luyện.
+4. **Đặt dải thử và chọn optimizer.** Một ô tạo dải learning rate `0.0001`, `0.001`, `0.01`, batch size `16`, `32`, `64` và các mốc epoch `5`, `10`, `20`. Cả Adam và SGD có momentum đều thử đủ dải learning rate trên chiến lược thắng.
+5. **Chọn batch size và checkpoint.** So batch size, chạy cấu hình thắng đến 20 epoch, rồi chọn checkpoint theo Validation Accuracy. Nếu hòa, ưu tiên Validation Loss thấp hơn. Đánh giá checkpoint đã chọn trên Test.
 
-Dữ liệu gồm 8.189 ảnh với cách chia gốc gồm 1.020 ảnh Train, 1.020 ảnh Validation và 6.149 ảnh Test. [Oxford 102 Category Flower Dataset](https://www.robots.ox.ac.uk/~vgg/data/flowers/102/)
+## Kết quả chạy đầy đủ
 
-- [Ảnh gốc](https://thor.robots.ox.ac.uk/flowers/102/102flowers.tgz)
-- [Nhãn ảnh](https://thor.robots.ox.ac.uk/flowers/102/imagelabels.mat)
-- [Tệp chia tập](https://thor.robots.ox.ac.uk/flowers/102/setid.mat)
+| Quyết định | Kết quả |
+|---|---|
+| Chiến lược | `layer4 + fc` |
+| Optimizer và learning rate | SGD có momentum `0.9`, learning rate `0.01` |
+| Batch size | `32` |
+| Checkpoint | Epoch `11` |
+| Validation Accuracy tại checkpoint | **90,98%** |
+| Test Accuracy | **88,42%** · 5.437/6.149 ảnh đúng |
+| Thời gian của lần chạy | **57,59 phút** · CPU, PyTorch `2.16.0+cpu` |
 
-## 3. Main features
+Ở bước so optimizer trên cùng chiến lược, SGD đạt **88,73%** Validation Accuracy và Adam đạt **88,53%** ở learning rate tốt nhất của mỗi bên. Chênh lệch **0,20 điểm phần trăm** tương ứng với 2 ảnh trên tập Validation. Kết quả mô tả lần chạy với seed 42 và dải thử trong notebook.
 
-- Đọc dữ liệu qua torchvision, kiểm tra tệp ảnh và hiển thị bốn hình bằng Python.
-- Thay lớp phân loại thành 102 đầu ra và đóng băng phần trích xuất đặc trưng.
-- Thử learning rate ở batch size 32, sau đó so sánh batch size 16, 32 và 64 tại learning rate đã chọn. Dùng lại kết quả batch 32 để tổng cộng chỉ huấn luyện 5 lượt.
-- Ghi loss và accuracy theo epoch bằng TensorBoard, lưu checkpoint và xuất bảng kết quả.
+## Chạy notebook
 
-## 4. System architecture
+1. Trong môi trường Python dùng làm kernel, cài các thư viện cần thiết. Nếu đã cài PyTorch, giữ cặp `torch` và `torchvision` tương thích với môi trường của bạn.
 
-```mermaid
-flowchart LR
-    A["Ảnh RGB"] --> B["Tiền xử lý 224 × 224"]
-    B --> C["ResNet-18 pretrained đóng băng"]
-    C --> D["AvgPool · 512 đặc trưng"]
-    D --> E["Lớp fc · 102 điểm"]
-    E --> F["Chỉ số lớp có điểm cao nhất"]
-```
+   ```bash
+   python -m pip install torch torchvision pandas scipy pillow tensorboard ipykernel
+   ```
 
-Trong lúc huấn luyện, CrossEntropyLoss so sánh điểm dự đoán với nhãn thật. Adam cập nhật lớp `fc`. Notebook chọn checkpoint theo Validation Accuracy, ưu tiên Validation Loss thấp hơn khi bằng điểm.
+2. Mở notebook bằng VS Code, Jupyter hoặc Colab và chọn kernel Python tương ứng. Lần đầu cần Internet để tải dữ liệu và trọng số. Nếu đã có dữ liệu, có thể đặt `FLOWERS102_DATA` trỏ đến thư mục chứa `flowers-102/`.
+3. Chọn `CHAY_THU = True` để kiểm tra quy trình với 64 ảnh mỗi tập, 1 epoch cho các lượt so sánh và 2 epoch cho lượt cuối. Giữ `CHAY_THU = False` để chạy đầy đủ. PyTorch dùng CUDA khi kernel nhận được GPU.
+4. Chạy các ô theo thứ tự. Notebook in bảng so sánh, kết quả Test và thời gian. Thư mục `runs/` chứa log TensorBoard, lịch sử từng epoch, bảng CSV và checkpoint.
 
-## 5. Folder structure
-
-```text
-.
-├── README.md
-├── AI_USAGE.md
-└── Thuc_hanh_2_ResNet18_Oxford_Flowers102.ipynb
-```
-
-Notebook tạo `data/` khi cần tải dữ liệu và `runs/` để lưu log, checkpoint và bảng kết quả.
-
-## 6. Installation / Run / Test
-
-1. Mở file `.ipynb` bằng Colab, Jupyter hoặc VS Code và chọn kernel Python 3.
-2. Chạy ô cài thư viện rồi chạy các ô theo thứ tự. Lần chạy đầu cần Internet để tải dữ liệu và trọng số.
-3. Đặt `CHAY_THU = True` để kiểm tra luồng với 64 ảnh mỗi tập và một epoch mỗi cấu hình. Đặt `False` để chạy với dữ liệu đầy đủ và 5 epoch mỗi cấu hình.
-4. Sau khi chạy, kiểm tra bảng Validation, bảng Test và ô mở TensorBoard. Chế độ chạy thử dùng để kiểm tra quy trình.
-
-## 7. Example input-output
-
-- **Đầu vào:** một ảnh JPEG RGB. Sau chuẩn hóa, tensor của một ảnh có kích thước `(3, 224, 224)`.
-- **Đầu ra:** 102 điểm phân loại cho ảnh. Ví dụ minh họa, nếu điểm lớn nhất nằm ở chỉ số 12, nhãn dự đoán là `12` theo cách đánh chỉ số từ 0 của notebook.
-
-## 8. Results
-
-Số liệu dưới đây đến từ log **Grid Search đã chạy trước khi notebook chuyển sang quy trình hai đợt**. Ở learning rate `0.003`, ba batch size cho kết quả Validation như sau.
-
-| Batch size | Validation Accuracy tốt nhất |
-|---:|---:|
-| 16 | 77,75% |
-| 32 | 77,35% |
-| 64 | 78,14% |
-
-Checkpoint `learning rate = 0.003`, `batch size = 64` ở epoch 5 đạt **75,72% Test Accuracy** và Test Loss **1,2744**. Quy trình hai đợt hiện có trong notebook cần được chạy đầy đủ để báo cáo kết quả riêng của quy trình đó.
-
-## 9. Limitations
-
-Thí nghiệm dùng một kiến trúc, một seed và một số mức siêu tham số đã chọn. Quy trình hai đợt đánh giá learning rate tại batch size 32 trước, nên có thể bỏ qua tổ hợp tốt ở batch size khác. Accuracy tổng hợp cũng có thể che khuất các lớp có kết quả thấp.
-
-## 10. Future improvements
-
-Thử mở đóng băng khối cuối của ResNet-18 và so sánh với cách chỉ huấn luyện lớp `fc`. Chạy nhiều seed và bổ sung chỉ số theo lớp để đánh giá độ ổn định.
+Nguồn dữ liệu và phương pháp học chuyển giao. [Oxford Flowers 102](https://www.robots.ox.ac.uk/~vgg/data/flowers/102/) · [PyTorch Transfer Learning Tutorial](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html)
