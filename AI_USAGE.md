@@ -1,11 +1,31 @@
-# Khai báo sử dụng AI
+# AI Usage
 
-**Công cụ.** OpenAI Codex hỗ trợ viết, chỉnh sửa và rà soát notebook, giải thích quy trình thực nghiệm, tổng hợp số liệu và cập nhật tài liệu repo.
+## Tools used
 
-**Quyết định của sinh viên.** Sinh viên chọn Oxford Flowers 102, dùng một kiến trúc ResNet-18, yêu cầu giữ mục chuẩn bị dữ liệu và vẽ hình bằng Python. Sinh viên định hướng so sánh ba cách đóng băng/mở lớp trước, so optimizer sau khi chốt chiến lược, rồi gom dải learning rate, batch size và epoch trong một ô. Sinh viên yêu cầu bản notebook để tự chạy.
+OpenAI Codex được dùng để trao đổi về bài thực hành, soạn và chỉnh notebook, kiểm tra dữ liệu và kết quả, rồi cập nhật tài liệu trên GitHub.
 
-**Phần Codex hỗ trợ thực hiện.** Codex viết và chỉnh mã tải dữ liệu, kiểm tra ảnh, trực quan hóa, thiết lập freeze/unfreeze, vòng lặp PyTorch, so sánh Adam và SGD, ghi TensorBoard, lưu checkpoint và đánh giá Test. Codex soạn README và tài liệu thí nghiệm từ notebook và các bảng CSV của lần chạy đầy đủ.
+## Main purposes
 
-**Kiểm chứng.** Đối chiếu các kết quả trong notebook với bảng chiến lược, optimizer, batch size, lịch sử epoch và kết quả Test của lần chạy trên CPU. Chọn checkpoint bằng Validation Accuracy, dùng Validation Loss khi bằng điểm. Số liệu trong tài liệu mô tả một lần chạy với seed 42.
+Giải thích học chuyển giao, tổ chức thí nghiệm PyTorch, trình bày lý do chọn cấu hình theo Validation, trực quan hóa dữ liệu và phân tích đường học từ log TensorBoard.
 
-**Tham khảo triển khai.** Codex dùng hướng dẫn chính thức của PyTorch để tham khảo cách tổ chức học chuyển giao và vòng lặp train/đánh giá. [Transfer Learning for Computer Vision](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html) · [Optimizing Model Parameters](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html)
+## Student contributions
+
+Sinh viên chọn Oxford Flowers 102, giới hạn bài ở một kiến trúc ResNet-18, yêu cầu giữ phần Data Preparation và vẽ hình bằng Python. Sinh viên đề ra thứ tự so ba chiến lược fine-tune trước, sau đó so optimizer, learning rate, batch size và epoch.
+
+## Important AI-generated components
+
+Codex hỗ trợ viết mã tải và kiểm tra dữ liệu, vẽ hình, đóng băng và mở lớp, huấn luyện và đánh giá bằng PyTorch, ghi TensorBoard, xuất CSV và lưu checkpoint. Codex cũng soạn nội dung README và tài liệu thí nghiệm dựa trên notebook và log chạy.
+
+## Prompt purpose
+
+Các yêu cầu hướng tới một notebook môn Học sâu dễ trình bày từng bước. Notebook cần giải thích cách tạo dải thử, dùng Validation để chọn optimizer và cấu hình, rồi dùng Test để báo cáo kết quả cuối.
+
+## Student modifications
+
+Sinh viên yêu cầu gom dải learning rate, batch size và epoch trong một ô, dùng chung hàm đánh giá Validation, và đưa biểu đồ TensorBoard vào đúng bước chọn cấu hình. Codex thực hiện các chỉnh sửa đó theo phản hồi của sinh viên.
+
+## Validation method
+
+- Đối chiếu bảng CSV của lần chạy đủ dữ liệu với kết quả in trong notebook, gồm các bước chọn chiến lược, optimizer, batch size, epoch và đánh giá Test.
+- Trích các chỉ số theo epoch từ tệp sự kiện TensorBoard của 11 lượt huấn luyện để dựng biểu đồ.
+- Kiểm tra tiêu chí chọn checkpoint bằng Validation Accuracy, dùng Validation Loss khi accuracy bằng nhau. Kết quả được báo cáo cho seed 42.
