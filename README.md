@@ -36,7 +36,7 @@ Bài thực hành học chuyển giao với **ResNet-18 pretrained trên ImageNe
 
 ![Biểu đồ TensorBoard của lượt cuối, gồm Train và Validation Loss và Accuracy](docs/images/tensorboard-cau-hinh-cuoi.png)
 
-*Biểu đồ dựng từ các scalar trong log TensorBoard. Validation Accuracy đạt đỉnh ở epoch 11. Đến epoch 20, Validation Loss giảm tiếp nhưng accuracy còn 90,59%, nên tiêu chí ưu tiên accuracy chọn epoch 11.* [Phân tích TensorBoard](docs/thi-nghiem.md#6-phan-tich-tensorboard)
+*Biểu đồ dựng từ các scalar trong log TensorBoard. Validation Accuracy đạt đỉnh ở epoch 11. Đến epoch 20, Validation Loss giảm tiếp nhưng accuracy còn 90,59%, nên tiêu chí ưu tiên accuracy chọn epoch 11.* [Biểu đồ và phân tích theo từng bước chọn](docs/thi-nghiem.md#6-phan-tich-tensorboard)
 
 ## Chạy notebook
 
