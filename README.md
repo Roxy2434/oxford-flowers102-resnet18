@@ -14,6 +14,12 @@ Bài thực hành học chuyển giao với **ResNet-18 pretrained trên ImageNe
 4. **Đặt dải thử và chọn optimizer.** Một ô tạo dải learning rate `0.0001`, `0.001`, `0.01`, batch size `16`, `32`, `64` và các mốc epoch `5`, `10`, `20`. Cả Adam và SGD có momentum đều thử đủ dải learning rate trên chiến lược thắng.
 5. **Chọn batch size và checkpoint.** So batch size, chạy cấu hình thắng đến 20 epoch, rồi chọn checkpoint theo Validation Accuracy. Nếu hòa, ưu tiên Validation Loss thấp hơn. Đánh giá checkpoint đã chọn trên Test.
 
+## Hình minh họa
+
+![Sáu ảnh hoa thuộc sáu lớp của tập Train](docs/images/anh-mau.png)
+
+*Sáu ảnh mẫu từ Oxford Flowers 102. Tài liệu thí nghiệm có thêm hình phân bố lớp, chia tập và tiền xử lý.*
+
 ## Kết quả chạy đầy đủ
 
 | Quyết định | Kết quả |
@@ -27,6 +33,10 @@ Bài thực hành học chuyển giao với **ResNet-18 pretrained trên ImageNe
 | Thời gian của lần chạy | **57,59 phút** · CPU, PyTorch `2.16.0+cpu` |
 
 Ở bước so optimizer trên cùng chiến lược, SGD đạt **88,73%** Validation Accuracy và Adam đạt **88,53%** ở learning rate tốt nhất của mỗi bên. Chênh lệch **0,20 điểm phần trăm** tương ứng với 2 ảnh trên tập Validation. Kết quả mô tả lần chạy với seed 42 và dải thử trong notebook.
+
+![Biểu đồ TensorBoard của lượt cuối, gồm Train và Validation Loss và Accuracy](docs/images/tensorboard-cau-hinh-cuoi.png)
+
+*Biểu đồ dựng từ các scalar trong log TensorBoard. Validation Accuracy đạt đỉnh ở epoch 11. Đến epoch 20, Validation Loss giảm tiếp nhưng accuracy còn 90,59%, nên tiêu chí ưu tiên accuracy chọn epoch 11.* [Phân tích TensorBoard](docs/thi-nghiem.md#6-phan-tich-tensorboard)
 
 ## Chạy notebook
 
