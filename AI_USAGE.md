@@ -27,5 +27,5 @@ Sinh viên yêu cầu gom dải learning rate, batch size và epoch trong một 
 ## Validation method
 
 - Đối chiếu bảng CSV của lần chạy đủ dữ liệu với kết quả in trong notebook, gồm các bước chọn chiến lược, optimizer, batch size, epoch và đánh giá Test.
-- Trích các chỉ số theo epoch từ tệp sự kiện TensorBoard của 11 lượt huấn luyện để dựng biểu đồ.
+- Kiểm tra 13 run trong log TensorBoard và chụp giao diện theo từng bước thực nghiệm.
 - Kiểm tra tiêu chí chọn checkpoint bằng Validation Accuracy, dùng Validation Loss khi accuracy bằng nhau. Kết quả được báo cáo cho seed 42.

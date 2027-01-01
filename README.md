@@ -73,20 +73,20 @@ Khi chạy, notebook dùng `data/` cho bộ ảnh tải về và `runs/` cho log
 
 ## 8. Results
 
-Trong lượt so optimizer, SGD `0.01` đạt **88,73%** Validation Accuracy, còn Adam `0.001` đạt **88,53%**. Chênh lệch **0,20 điểm phần trăm** tương ứng 2 ảnh Validation. [Biểu đồ và phân tích theo từng bước chọn](docs/thi-nghiem.md#6-phan-tich-tensorboard)
+Trong lượt so optimizer, SGD `0.01` đạt **88,73%** Validation Accuracy, còn Adam `0.001` đạt **88,63%**. Chênh lệch **0,10 điểm phần trăm** tương ứng một ảnh Validation. [Biểu đồ và phân tích theo từng bước chọn](docs/thi-nghiem.md#6-phan-tich-tensorboard)
 
-![Train và Validation Loss và Accuracy qua 20 epoch](docs/images/tensorboard-cau-hinh-cuoi.png)
+![Ảnh chụp Validation Accuracy và Loss trong TensorBoard](docs/images/tb-epoch.jpg)
 
-Validation Accuracy đạt đỉnh ở epoch 11. Đến epoch 20, Validation Loss giảm tiếp nhưng accuracy còn 90,59%, nên tiêu chí ưu tiên accuracy chọn epoch 11.
+Epoch 11 và 12 cùng đạt 90,98% Validation Accuracy. Epoch 11 có Validation Loss thấp hơn nên được chọn.
 
 | Chỉ số | Kết quả |
 |---|---|
 | Cấu hình cuối | `layer4 + fc`, SGD có momentum `0.9`, LR `0.01`, batch `32` |
 | Checkpoint | Epoch `11` |
 | Validation Accuracy | **90,98%** |
-| Test Accuracy | **88,42%** · 5.437/6.149 ảnh đúng |
-| Test Loss | **0,4778** |
-| Tổng thời gian | **57,59 phút** · CPU, PyTorch `2.16.0+cpu` |
+| Test Accuracy | **88,45%** · 5.439/6.149 ảnh đúng |
+| Test Loss | **0,4779** |
+| Thời gian lượt chạy đầy đủ | **51 phút 39 giây** · CPU, PyTorch `2.14.0+cpu` |
 
 ## 9. Limitations
 
@@ -96,6 +96,6 @@ Validation Accuracy đạt đỉnh ở epoch 11. Đến epoch 20, Validation Los
 
 ## 10. Future improvements
 
-- Lặp thí nghiệm với nhiều seed và báo cáo trung bình, độ lệch chuẩn, nhất là khi Adam và SGD chỉ chênh hai ảnh Validation.
+- Lặp thí nghiệm với nhiều seed và báo cáo trung bình, độ lệch chuẩn, nhất là khi Adam và SGD chỉ chênh một ảnh Validation.
 - Sau vòng khảo sát ban đầu, thử thêm learning rate quanh vùng tốt nhất của từng optimizer. Mức SGD thắng đang ở biên trên của dải đã thử.
 - Bổ sung ma trận nhầm lẫn và chỉ số theo lớp. Đánh giá ảnh hưởng của các nhóm ảnh trùng giữa các tập.

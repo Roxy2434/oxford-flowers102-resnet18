@@ -14,97 +14,82 @@ Số liệu trong tài liệu lấy từ các bảng và kết quả của lần
 
 Ảnh Train được cắt và lật ngang ngẫu nhiên. Ảnh Validation và Test được đổi cạnh ngắn về 256 rồi cắt giữa. Cả ba tập dùng ảnh đầu vào `224 × 224` và chuẩn hóa theo ImageNet. Nhãn số dùng trực tiếp cho `CrossEntropyLoss`. [Oxford Flowers 102](https://www.robots.ox.ac.uk/~vgg/data/flowers/102/)
 
-![Sáu ảnh mẫu trong tập Train](images/anh-mau.png)
-
-*Hình 1. Sáu lớp hoa khác nhau về hình dạng, góc chụp và nền.*
-
 ![Biểu đồ số ảnh của 102 lớp](images/phan-bo-lop.png)
 
-*Hình 2. Tổng số ảnh mỗi lớp dao động từ 40 đến 258. Train và Validation có đúng 10 ảnh mỗi lớp nên chênh lệch số lượng nằm ở Test.*
+*Hình 1. Tổng số ảnh mỗi lớp dao động từ 40 đến 258. Train và Validation có đúng 10 ảnh mỗi lớp nên chênh lệch số lượng nằm ở Test.*
 
-![Quy mô ba tập theo cách chia chính thức](images/chia-tap.png)
-
-*Hình 3. Test chiếm khoảng 75% số ảnh và được dùng ở bước đánh giá cuối.*
-
-![Sơ đồ tiền xử lý ảnh Train, Validation và Test](images/tien-xu-ly.png)
-
-*Hình 4. Train có phép biến đổi ngẫu nhiên. Validation và Test dùng phép biến đổi cố định để đo nhất quán.*
+Notebook còn có biểu đồ chiều rộng và chiều cao ảnh gốc. Khoảng 75% ảnh là ảnh ngang và kích thước phổ biến nhất là 667 × 500 px với 1.486 ảnh. Kích thước gốc khác nhau nên quy trình đưa ảnh về đầu vào chung 224 × 224.
 
 <a id="6-phan-tich-tensorboard"></a>
 
 ## 2. A · Chọn chiến lược fine-tune
 
-Sau mỗi epoch, notebook đánh giá mô hình trên Validation và ghi Loss, Accuracy của Train và Validation vào TensorBoard. Các hình từ đây dùng giá trị theo từng epoch trong tệp sự kiện của lần chạy. Khi chọn cấu hình, lấy Validation Accuracy cao nhất, rồi dùng Validation Loss thấp hơn nếu accuracy bằng nhau.
+ResNet-18 cho vector 512 đặc trưng sau AvgPool. Lớp `fc` mới dự đoán 102 lớp. So ba phạm vi mở lớp trong 5 epoch với cùng Adam, learning rate `0.001`, batch `32` và seed 42. Trong các ảnh TensorBoard bên dưới, cột **Value** là giá trị gốc và **Step** là epoch.
 
-ResNet-18 dùng `avgpool` để đưa mỗi ảnh về 512 đặc trưng. Lớp `fc` mới dự đoán 102 lớp. Các nhóm được mở có thể cập nhật trọng số và thống kê BatchNorm trong lúc Train. Mỗi lượt dùng cùng trọng số ImageNet, seed 42, Adam, learning rate tạm `0.001`, batch `32` và 5 epoch. Các giá trị tạm giúp so phạm vi mở lớp trong cùng điều kiện.
+![TensorBoard bước A, Accuracy Validation của ba chiến lược](images/tb-a.jpg)
 
-| Phần được huấn luyện | Epoch tốt nhất | Validation Accuracy | Validation Loss |
-|---|---:|---:|---:|
-| `fc` | 5 | 74,51% | 1,7769 |
-| `layer4 + fc` | **4** | **88,53%** | **0,5233** |
-| `layer3 + layer4 + fc` | 4 | 83,24% | 0,7051 |
+| Chiến lược | Epoch đạt đỉnh | Validation Accuracy |
+|---|---:|---:|
+| Chỉ `fc` | 5 | 74,51% |
+| **`layer4 + fc`** | **4** | **88,63%** |
+| `layer3 + layer4 + fc` | 4 | 83,53% |
 
-![Validation Accuracy theo epoch của ba chiến lược fine-tune](images/tensorboard-fine-tune.png)
-
-*Hình 5. So ba chiến lược trên cùng optimizer, learning rate và batch size.*
-
-`layer4 + fc` đạt đỉnh **88,53%** ở epoch 4, cao hơn mức chỉ train `fc` **14,02 điểm phần trăm**. Khi mở thêm `layer3`, điểm cao nhất giảm còn **83,24%** trong cùng điều kiện. Giai đoạn B tiếp tục với `layer4 + fc`.
+Trên đường `Accuracy/Validation`, `layer4 + fc` có đỉnh cao nhất trong ba chiến lược, nên được dùng ở bước B.
 
 ## 3. B · Chọn optimizer và learning rate
 
-Một ô khai báo ba dải của thí nghiệm. Learning rate lấy các lũy thừa `10^-4`, `10^-3`, `10^-2` để khảo sát ba độ lớn theo thang log. Batch size lấy một nửa, mốc `32` và gấp đôi. Các mốc epoch là `5`, `10`, `20`. Cả Adam và SGD có momentum `0.9` chạy cùng dải learning rate, chiến lược `layer4 + fc`, batch `32` và ngân sách 5 epoch. Ô chạy dùng lại kết quả Adam `0.001` của giai đoạn A vì cấu hình trùng nhau.
+Giữ `layer4 + fc`, batch `32` và 5 epoch. Adam và SGD với momentum `0.9` thử ba mức learning rate theo thang log. Cả sáu cặp có lượt và log riêng.
 
-| Learning rate | Adam · Validation Accuracy | SGD · Validation Accuracy |
+![TensorBoard bước B, Accuracy Validation của đủ sáu cặp optimizer và learning rate](images/tb-b.jpg)
+
+| Learning rate | Adam · Validation Accuracy cao nhất | SGD · Validation Accuracy cao nhất |
 |---:|---:|---:|
 | `0.0001` | 86,37% | 3,14% |
-| `0.001` | **88,53%** | 67,45% |
-| `0.01` | 47,55% | **88,73%** |
+| `0.001` | **88,63%** | 67,45% |
+| `0.01` | 48,73% | **88,73%** |
 
-![Validation Accuracy theo epoch của đủ sáu cặp optimizer và learning rate](images/tensorboard-optimizer-lr.png)
+So đỉnh của hai đường tốt nhất. Adam `0.001` đạt 88,63% tại epoch 4 và SGD `0.01` đạt 88,73% tại epoch 5. SGD đúng hơn **một ảnh trên 1.020 ảnh Validation**, nên dùng SGD `0.01` cho bước C. Kết quả phụ thuộc dải đã thử và seed 42.
 
-*Hình 6. Mỗi bên có ba learning rate, cùng thang Validation Accuracy để so trực tiếp.*
+## 4. C.1 · Chọn batch size
 
-Adam `0.001` đạt đỉnh ở epoch 4. SGD `0.01` đạt đỉnh ở epoch 5 và hơn Adam khoảng **0,20 điểm phần trăm**, tương ứng 2 ảnh Validation. Vì vậy, giai đoạn C dùng SGD `0.01`. Kết quả dựa trên dải đã thử và một seed.
+Giữ `layer4 + fc`, SGD và learning rate `0.01`. Chạy riêng ba batch size trong cùng ngân sách 5 epoch.
 
-## 4. C · Chọn batch size và checkpoint
+![TensorBoard C.1, Accuracy Validation của batch 16, 32 và 64](images/tb-batch.jpg)
 
-Giữ `layer4 + fc`, SGD và learning rate `0.01`. So mỗi batch trong ngân sách 5 epoch.
-
-| Batch size | Validation Accuracy tốt nhất | Validation Loss tại checkpoint tương ứng |
+| Batch size | Validation Accuracy cao nhất | Validation Loss tại checkpoint tương ứng |
 |---:|---:|---:|
-| 16 | 88,33% | 0,4536 |
+| 16 | 88,33% | 0,4565 |
 | **32** | **88,73%** | 0,5094 |
 | 64 | 88,24% | 0,7042 |
 
-![Validation Accuracy theo epoch của batch 16, 32 và 64](images/tensorboard-batch-size.png)
+Đường batch `32` đạt Accuracy cao nhất, nên chọn batch `32`. Loss thấp hơn của batch `16` chỉ được dùng để phân định nếu hai batch bằng Accuracy.
 
-*Hình 7. So ba batch size với cùng chiến lược, optimizer và learning rate.*
+## 5. C.2 · Huấn luyện 20 epoch và chọn checkpoint
 
-Batch `32` có Validation Accuracy cao nhất. Batch `16` có Validation Loss thấp hơn nhưng accuracy thấp hơn, nên bước này chọn batch `32`. Notebook huấn luyện lại cấu hình đó đến 20 epoch. Các mốc 5, 10 và 20 dùng để đọc xu hướng, còn checkpoint được xét ở mọi epoch.
+Khởi tạo lại cấu hình đã chọn và huấn luyện 20 epoch trong run riêng `C_epoch_cuoi`. Đọc cả `Accuracy/Validation` và `Loss/Validation` theo từng bước.
+
+![TensorBoard C.2, Validation Accuracy và Validation Loss của 20 epoch](images/tb-epoch.jpg)
 
 | Epoch | Validation Accuracy | Validation Loss |
 |---:|---:|---:|
 | 5 | 88,73% | 0,5094 |
-| 10 | 90,39% | 0,4169 |
-| **11 · checkpoint được chọn** | **90,98%** | 0,4066 |
-| 20 | 90,59% | 0,3843 |
+| 10 | 90,39% | 0,4168 |
+| **11 · checkpoint được chọn** | **90,98%** | **0,4065** |
+| 12 | **90,98%** | 0,4091 |
+| 20 | 90,59% | 0,3842 |
 
-![Train và Validation Loss và Accuracy qua 20 epoch của cấu hình cuối](images/tensorboard-cau-hinh-cuoi.png)
+Đỉnh Accuracy xuất hiện ở **cả epoch 11 và 12**. Khi bằng Accuracy, chọn Loss thấp hơn tại epoch đó, vì vậy chọn **checkpoint epoch 11**. Mốc epoch 20 có Loss thấp hơn và Accuracy là 90,59%.
 
-*Hình 8. Đường gạch đứng đánh dấu checkpoint ở epoch 11.*
+## 6. Đánh giá cuối trên Test
 
-- **Giai đoạn đầu.** Từ epoch 1 đến epoch 5, Train Loss giảm từ 3,9015 xuống 0,0779 và Validation Loss giảm từ 2,1266 xuống 0,5094. Validation Accuracy tăng từ 50,29% lên 88,73%.
-- **Giai đoạn sau.** Train Accuracy đạt 100% ở các mốc 10, 11 và 20, trong khi Validation dao động quanh 90%. Ở epoch 11, chênh lệch Train và Validation Accuracy là 9,02 điểm phần trăm, cho thấy mô hình làm tốt hơn rõ rệt trên các ảnh đã học.
-- **Vì sao chọn epoch 11.** Validation Accuracy cao nhất là 90,98%. Ở epoch 20, Validation Loss tiếp tục giảm từ 0,4066 xuống 0,3843 so với epoch 11, nhưng accuracy còn 90,59%. Cross-entropy tính cả mức độ tự tin của dự đoán, còn accuracy đếm số nhãn dự đoán đúng. Theo tiêu chí đã đặt, accuracy quyết định checkpoint và loss dùng để phân định khi hòa.
-
-## 5. Đánh giá cuối trên Test
-
-Checkpoint epoch 11 đạt **88,42% Test Accuracy** với 5.437/6.149 ảnh đúng và Test Loss **0,4778**. Notebook ghi **57,59 phút** trên CPU cho 11 lượt huấn luyện, gồm cả lượt huấn luyện cuối, và các bước từ thiết lập đến đánh giá Test. Thời gian phụ thuộc vào thiết bị và dữ liệu đã tải sẵn.
+Checkpoint đã chọn đạt **88,45% Test Accuracy**, tương ứng **5.439/6.149 ảnh đúng**, với Test Loss **0,4779**. Lần chạy đầy đủ trên CPU mất **51 phút 39 giây**. Hai lượt kiểm tra riêng cho Adam `0.001` và batch `32` lần lượt mất khoảng **174,4 giây** và **185,5 giây**. TensorBoard dùng 13 run, gồm hai lượt kiểm tra riêng này.
 
 ## Mở TensorBoard
 
-Sau khi chạy notebook, mở ô TensorBoard cuối hoặc trỏ TensorBoard tới thư mục chứa các run:
+Sau khi chạy notebook hoặc khi đã có log, mở TensorBoard từ thư mục lab.
 
 ```bash
-python -m tensorboard.main --logdir runs
+python -m tensorboard.main --logdir runs --host 127.0.0.1 --port 6006
 ```
+
+Mở `http://127.0.0.1:6006` trên máy đang giữ log. Trong từng bước, bật các run tương ứng rồi chọn `Accuracy/Validation`. Khi cần đối chiếu checkpoint bằng Accuracy, mở thêm `Loss/Validation`.
