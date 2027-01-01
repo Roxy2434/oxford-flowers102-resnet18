@@ -20,7 +20,7 @@ Cho một ảnh hoa RGB, dự đoán một trong **102 lớp hoa**. Bộ dữ li
 
 ## 3. Main features
 
-- Kiểm tra ảnh lỗi và ảnh trùng, trực quan hóa dữ liệu bằng Python, tăng cường ảnh Train và chuẩn hóa theo ImageNet.
+- Kiểm tra ảnh lỗi và ảnh trùng, vẽ biểu đồ số ảnh theo lớp và kích thước ảnh gốc bằng Python, tăng cường ảnh Train và chuẩn hóa theo ImageNet.
 - So sánh ba chiến lược với cùng thiết lập ban đầu gồm chỉ huấn luyện `fc`, mở `layer4 + fc` và mở `layer3 + layer4 + fc`.
 - Trên chiến lược thắng, thử Adam và SGD có momentum với cùng dải learning rate `0.0001`, `0.001`, `0.01`. Sau đó so batch `16`, `32`, `64` và theo dõi đường học tới 20 epoch.
 - Ghi loss và accuracy vào TensorBoard, lưu checkpoint và xuất bảng kết quả CSV.
@@ -57,7 +57,7 @@ Khi chạy, notebook dùng `data/` cho bộ ảnh tải về và `runs/` cho log
 1. Cài thư viện trong môi trường Python dùng làm kernel. Nếu đã cài PyTorch, dùng cặp `torch` và `torchvision` tương thích với môi trường.
 
    ```bash
-   python -m pip install torch torchvision pandas scipy pillow tensorboard ipykernel
+   python -m pip install torch torchvision pandas scipy pillow matplotlib tensorboard ipykernel
    ```
 
 2. Mở notebook bằng VS Code, Jupyter hoặc Colab, chọn kernel và chạy các ô theo thứ tự. Lần đầu cần Internet để tải dữ liệu và trọng số. Nếu đã có dữ liệu, có thể đặt `FLOWERS102_DATA` trỏ đến thư mục chứa `flowers-102/`.
